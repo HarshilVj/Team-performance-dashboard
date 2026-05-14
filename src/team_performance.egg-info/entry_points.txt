@@ -1,0 +1,2 @@
+[console_scripts]
+team-performance = team_performance.cli:main

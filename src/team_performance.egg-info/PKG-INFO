@@ -1,0 +1,22 @@
+Metadata-Version: 2.4
+Name: team-performance
+Version: 0.1.0
+Summary: Unified Team Performance data engine and dashboard launcher.
+Requires-Python: >=3.10
+Requires-Dist: pandas>=2.0.0
+Requires-Dist: numpy>=1.24.0
+Requires-Dist: requests>=2.31.0
+Requires-Dist: pytz>=2023.3
+Requires-Dist: PyYAML>=6.0
+Requires-Dist: openpyxl>=3.1.0
+Requires-Dist: xlrd>=2.0.1
+Requires-Dist: sqlalchemy>=2.0.0
+Requires-Dist: psycopg2-binary>=2.9.0
+Requires-Dist: python-dotenv>=1.0.0
+Requires-Dist: streamlit<1.50.0,>=1.30.0
+Requires-Dist: plotly>=5.18.0
+Requires-Dist: google-generativeai>=0.5.0
+Provides-Extra: parquet
+Requires-Dist: pyarrow>=15.0.0; extra == "parquet"
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0.0; extra == "dev"

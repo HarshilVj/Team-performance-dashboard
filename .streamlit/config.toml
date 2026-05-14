@@ -1,0 +1,16 @@
+[server]
+# Exclude heavy directories from the file watcher.
+# This prevents the watcher from thrashing on .venv .pyc recompilation
+# (numpy, pyarrow, etc.) which can make the frontend appear permanently blank.
+folderWatchBlacklist = [".venv", "var", "__pycache__", "*.egg-info"]
+
+# Disable the file watcher for production-like stability.
+# Remove or set to "auto" if you want hot-reloading of source files.
+fileWatcherType = "none"
+
+[browser]
+# Suppresses the "Do you want to receive usage statistics?" prompt
+gatherUsageStats = false
+
+[theme]
+base = "dark"

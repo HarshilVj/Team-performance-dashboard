@@ -1,0 +1,8 @@
+base_dir: .
+month: '03'
+year: '2026'
+tenure_threshold_days: 60
+paths:
+  raw: var/raw
+  output: var/output
+  batches: var/raw/batches

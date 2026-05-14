@@ -1,0 +1,39 @@
+project:
+  name: "Team Performance Analytics"
+  timezone: "Asia/Kolkata"
+
+paths:
+  engine_config: "config/engine.yaml"
+  dashboard_app: "src/team_performance/dashboard/app.py"
+  data_dir: "var"
+  raw: "var/raw"
+  output: "var/output"
+  batches: "var/raw/batches"
+  run_state: "var/run_state"
+
+data_sources:
+  preferred_engine_path: "var/output"
+  preferred_engine_raw_path: "var/raw"
+  fallback_local_path: "var/output"
+
+teams:
+  vsc_stamping:
+    name: "Team (VSC, Stamping)"
+    prefix: "final("
+  sites:
+    name: "Team (Sites)"
+    prefix: "final_sites"
+
+ui:
+  page_title: "Team Performance Dashboard"
+  layout: "wide"
+  default_team_index: 0
+  hide_low_volume_default: true
+  low_volume_threshold: 10
+
+database:
+  db_uri: "postgresql://${DB_USER}:${DB_PASS}@${DB_HOST}:${DB_PORT}/${DB_NAME}"
+  statement_timeout_ms: 300000
+  max_retries: 3
+  retry_sleep_seconds: 30
+  output_format: "csv"

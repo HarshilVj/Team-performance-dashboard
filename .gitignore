@@ -1,0 +1,13 @@
+.env
+*.log
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Runtime data is persisted on the server, not committed with source code.
+var/
+
+# Local IDE state
+.idea/

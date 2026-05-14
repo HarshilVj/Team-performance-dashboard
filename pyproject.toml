@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "team-performance"
+version = "0.1.0"
+description = "Unified Team Performance data engine and dashboard launcher."
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "requests>=2.31.0",
+    "pytz>=2023.3",
+    "PyYAML>=6.0",
+    "openpyxl>=3.1.0",
+    "xlrd>=2.0.1",
+    "sqlalchemy>=2.0.0",
+    "psycopg2-binary>=2.9.0",
+    "python-dotenv>=1.0.0",
+    "streamlit>=1.30.0,<1.50.0",
+    "plotly>=5.22.0,<6.0.0",
+    "google-generativeai>=0.5.0",
+    "pyarrow>=15.0.0",
+    "bcrypt>=4.1.0"
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
+
+[project.scripts]
+team-performance = "team_performance.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+team_performance = ["extraction/queries/*.sql"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
