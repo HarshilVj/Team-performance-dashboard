@@ -19,7 +19,6 @@ Previously, tracking performance involved manual extraction of database logs, co
 *   **70% Threshold Intelligence**: Analysis of "Deep Work" vs. "High Volume" tasks.
 *   **Administrative Uploads**: Secure UI for uploading monthly HR/Ops CSVs.
 *   **Automated Engine**: Headless CLI for scheduled daily database extractions.
-*   **Enterprise Security**: Centralized SQLite authentication tracking identity tokens and role-based access control gates (`Viewer` < `Analyst` < `Admin` < `Developer`).
 
 ## High-Level Architecture (Medallion)
 The project follows a **Medallion Architecture** to ensure data quality:
@@ -31,8 +30,7 @@ The project follows a **Medallion Architecture** to ensure data quality:
 *   **Core**: Python 3.11+
 *   **Frontend**: Streamlit
 *   **Data Processing**: Pandas, NumPy, PyArrow
-*   **Database**: PostgreSQL (Source Lakes) & SQLite (Central Auth & State Broker)
+*   **Database**: PostgreSQL (via SQLAlchemy/Psycopg2)
 *   **Visualization**: Plotly Graph Objects
 *   **Automation**: Jenkins (CI/CD and Daily Cron)
 *   **Deployment**: Docker
-*   **Security Framework**: Native Role-Based Access Control (RBAC) with cryptographic session verification.

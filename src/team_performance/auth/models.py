@@ -169,15 +169,6 @@ def update_user_role(username: str, new_role_name: str) -> bool:
         return cursor.rowcount > 0
 
 
-def delete_user(username: str) -> bool:
-    """Permanently delete a user record by username."""
-    with sqlite3.connect(_get_auth_db_path()) as conn:
-        cursor = conn.cursor()
-        cursor.execute("DELETE FROM users WHERE username = ?", (username,))
-        conn.commit()
-        return cursor.rowcount > 0
-
-
 def acquire_db_lock(job_id: str, target_period: str, user_id: Optional[str], username: Optional[str], pid: int) -> bool:
     """
     Atomically register a new ETL task run and secure the operational global pipeline lock.

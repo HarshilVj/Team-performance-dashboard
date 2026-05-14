@@ -1,36 +1,43 @@
 # 07. Dashboard Documentation
 
-The dashboard serves as a highly scalable presentation layer. Built natively on **Streamlit**, it functions as a reactive client driven by decoupled background processing architectures.
+The dashboard is the primary interface for users to interact with the performance data. It is built using **Streamlit** and optimized for dark mode.
 
-## 1. Multi-Tenant Architecture & State Polling
+## 1. UI Flow & Navigation
+The dashboard uses a multi-page structure managed by a central radio button in `app.py`.
 
-### Asynchronous Execution Tracking
-Unlike traditional basic tools that tie heavy backend workloads directly to browser request loading handlers, this system leverages complete process isolation.
-*   **Decoupled Launch Controls**: Pressing **Execute Engine** inside the **Data Upload** tab offloads work entirely to independent operating system worker threads.
-*   **Autonomous Monitoring Layouts**: If an active compute extraction is detected via the SQLite registry tables (`auth.db`), the dashboard interface automatically overrides standard upload readiness warnings. It displays a dedicated real-time progression tracker accompanied by collapsible preview boxes that dynamically stream tail execution logs (`var/log/engine_tail.log`).
-*   **Non-Blocking UI Reload Loops**: During active compute sequences, the UI layer securely triggers an automatic visual frame update (`st.rerun()`) every 2 seconds, maintaining smooth user status transparency without freezing active WebSockets.
+### Dashboard Sections
+1. **Executive Overview**: High-level summary of team performance.
+2. **Engagement Distribution**: Histograms showing how work is spread across the team.
+3. **70% Threshold Intelligence**: Deep dive into task complexity vs. volume.
+4. **Engagement Heatmap**: Visual map of work duration buckets (Actions or Trips).
+5. **WPI Leaderboards**: Detailed employee-level rankings.
+6. **Capacity & Utilization**: Analysis of work hours vs. potential.
+7. **Monthly Comparison**: Side-by-side analysis of multiple months.
+8. **Data Upload**: Administrative screen for monthly CSV ingestion.
 
-## 2. Authentication & Access Management (RBAC)
+## 2. Filters & State
+The **Sidebar** (`src/team_performance/dashboard/filters/sidebar.py`) controls the data context for all views.
+*   **Team Selection**: Switch between VSC/Stamping and Sites teams.
+*   **Month Selection**: Loads the corresponding Parquet file from the Gold layer.
+*   **Global Filters**:
+    *   Shift Type (OT / Regular / Total)
+    *   Experience Band (< 60 Days / >= 60 Days)
+    *   Employee Search (Multiselect)
+    *   Hide Low Volume Toggle (< 10 tickets)
 
-The dashboard integrates robust identity validation frameworks controlled directly via relational schema validation gates:
-*   **Identity Routing Gate**: Incoming web sessions automatically authenticate via session token managers. Unauthenticated sessions are securely re-routed to a custom sleek Login screen.
-*   **Role Hierarchy Enforcement**: Features use native `@requires_role` validation directives mapping exact hierarchical clearances (`Viewer` < `Analyst` < `Admin` < `Developer`).
-*   **Administrative Management Consoles**: Specific views like user account creation, password resets, and operational lock overrides are dynamically surface-filtered based on active user context properties.
+## 3. Data Loading Strategy
+The dashboard uses `@st.cache_data` to ensure that switching between tabs is near-instantaneous.
+*   **Source**: Only reads from `var/output/*.parquet`.
+*   **Black Screen Prevention**: All heavy logic is handled by the Engine. The Dashboard only performs simple Pandas filtering (`df[df['col'] == 'val']`).
+*   **Error Handling**: If a Parquet file is missing, the dashboard redirects the user to the "Data Upload" section with a helpful warning message.
 
-## 3. UI Flow & Navigation Layer
-The application maintains absolute visual consistency managed through unified layout wrappers inside `app.py`.
+## 4. Visualizations
+The dashboard uses **Plotly Graph Objects** for highly interactive charts.
+*   **Heatmaps**: Uses `go.Heatmap` with a `YlOrRd` colorscale.
+*   **Leaderboards**: Uses `st.dataframe` with `st.column_config` for progress bars and color-coded categories.
+*   **AI Insights**: Integrates with the **Gemini API** via the sidebar button to generate a summary of the current filtered dataset.
 
-### Core Functional Views
-1. **Executive Overview**: High-level key performance metrics summaries.
-2. **Engagement Distribution**: Granular volume spread analyses.
-3. **70% Threshold Intelligence**: Task complexity correlation mapping.
-4. **Engagement Heatmap**: Micro-action time duration plotting grids.
-5. **WPI Leaderboards**: Weighted performance scoring metrics.
-6. **Capacity & Utilization**: Available worker resource allocations.
-7. **Monthly Comparison**: Parallel side-by-side performance trend tracking.
-8. **Data Upload**: Multi-tenant protected offline source upload interfaces.
-
-## 4. Visualizations & Loading Strategies
-*   **Instantaneous Tab Navigations**: Heavily leverages optimized `@st.cache_data` structures targeting verified Gold Parquet shards (`var/output/*.parquet`).
-*   **Premium Visual Frameworks**: Utilizes dynamic Plotly interactive elements embedded with custom high-contrast visual palettes.
-*   **Zero-Compute Interface Rules**: Frontends perform absolutely zero mathematical logic pipelines, guaranteeing zero screen rendering crash behavior.
+## 5. Performance Optimizations
+*   **Headless Execution**: Streamlit is configured in `config.toml` to disable the file watcher for folders like `.venv` and `var` to prevent frontend thrashing.
+*   **Vectorized Filtering**: Uses Pandas indexing for sub-second filter updates.
+*   **Schema Validation**: The loader checks for required columns on every load to prevent "Column Not Found" errors.

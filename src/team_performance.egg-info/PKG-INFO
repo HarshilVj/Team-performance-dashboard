@@ -14,9 +14,8 @@ Requires-Dist: sqlalchemy>=2.0.0
 Requires-Dist: psycopg2-binary>=2.9.0
 Requires-Dist: python-dotenv>=1.0.0
 Requires-Dist: streamlit<1.50.0,>=1.30.0
-Requires-Dist: plotly>=5.18.0
+Requires-Dist: plotly<6.0.0,>=5.22.0
 Requires-Dist: google-generativeai>=0.5.0
-Provides-Extra: parquet
-Requires-Dist: pyarrow>=15.0.0; extra == "parquet"
+Requires-Dist: pyarrow>=15.0.0
 Provides-Extra: dev
 Requires-Dist: pytest>=8.0.0; extra == "dev"

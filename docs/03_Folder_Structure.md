@@ -5,31 +5,24 @@
 ```text
 Team_Performance_Dashboard(Official)/
 ├── config/             # Unified YAML configurations
-├── docs/               # Technical KT Documentation suite
+├── docs/               # Technical KT Documentation
 ├── src/                # Main Source Code (Package Root)
 │   └── team_performance/
-│       ├── auth/       # Security Engine Layer (RBAC & Auth Broker)
-│       │   ├── models.py          # Relational State schemas & atomic API locks
-│       │   ├── permissions.py     # Hierarchical Clearance rules
-│       │   ├── session_manager.py # Identity Token validation contexts
-│       │   └── utils.py           # Password salt hash engines
-│       ├── cli.py      # Standalone Process Core Entry point
-│       ├── dashboard/  # Streamlit Client Layer
+│       ├── cli.py      # Entry point for Scheduled/Manual Engine runs
+│       ├── dashboard/  # Streamlit UI Layer
 │       ├── engine/     # Data Transformation Layer (The Math)
 │       ├── extraction/ # Database Access Layer
-│       └── orchestration/# Detached Task Pipeline Queue Layer
-├── tests/              # Pytest Validation Suite
-├── var/                # RUNTIME DATA LAKES (Excluded from Git)
-│   ├── auth.db         # Persistent Relational Identity & Lock Status Lake
-│   ├── log/            # Non-blocking Stream Sinks (engine_tail.log)
+│       └── orchestration/# Pipeline Management
+├── tests/              # Pytest Suite
+├── var/                # RUNTIME DATA (Excluded from Git)
 │   ├── output/         # Gold Layer Parquet Files
 │   ├── raw/            # Bronze Layer (Batches & Uploads)
-│   └── run_state/      # Deprecated File-Based Pipeline tracking
-├── app.py              # Main Entry point for Streamlit App routing
-├── Dockerfile          # Containerization scripts for staging/production
-├── Jenkinsfile         # CI/CD and Daily Scheduled Cron extractions
-├── pyproject.toml      # Standardized Package setup configurations
-└── requirements.txt    # Frozen execution library dependencies
+│   └── run_state/      # Pipeline Locks & Progress Tracking
+├── app.py              # Main Entry point for Streamlit run
+├── Dockerfile          # Containerization for production
+├── Jenkinsfile         # CI/CD and Automation logic
+├── pyproject.toml      # Standard Python Package config
+└── requirements.txt    # Frozen dependency list
 ```
 
 ---
@@ -40,17 +33,12 @@ Team_Performance_Dashboard(Official)/
 *   **config.yaml**: The single source of truth for all paths, team names, and global settings.
 *   **engine.yaml**: Specific parameters for the ETL pipeline (batch sizes, timeouts).
 
-### `/src/team_performance/auth`
-*   **`models.py`**: Interacts directly with the centralized `auth.db` SQLite state store. Manages single-threaded atomic tasks via `acquire_db_lock` and updates sub-process progress bars via `update_job_progress`.
-*   **`permissions.py`**: Implements the granular clearance validation frameworks using the custom `@requires_role` decorator (`Viewer` < `Analyst` < `Admin` < `Developer`).
-*   **`session_manager.py`**: Manages current authenticated user contexts inside live Streamlit session layouts alongside timeout checks.
-
 ### `/src/team_performance/dashboard`
-*   **`app.py`**: The main UI router. Integrates session gates, rendering headers, dynamic context sidebars, and authenticated section mappings.
+*   **`app.py`**: The main UI router. Handles multi-page navigation.
 *   **`filters/`**: Shared sidebar logic and data filtering functions.
 *   **`loaders/`**: Responsible for reading Parquet files from the Gold layer. Includes schema validation.
 *   **`logic/`**: UI-specific display logic (ranking, chart preparation).
-*   **`views/`**: Individual dashboard screens (Heatmaps, Leaderboards, Overviews, Login Gateways, and Admin Consoles).
+*   **`views/`**: Individual dashboard screens (Heatmaps, Leaderboards, Overviews).
 
 ### `/src/team_performance/engine`
 *   **`orchestrator.py`**: The core "brain" of the ETL. It coordinates between raw extraction and final merging.
@@ -60,12 +48,10 @@ Team_Performance_Dashboard(Official)/
     *   **`consolidator.py`**: Merges DB, HR, and PSA data into one wide table.
 
 ### `/src/team_performance/extraction`
-*   **`db.py`**: Handles database connections, raw SQL executions, and atomic thread-safe replacements (`shutil.move`) protecting against Windows file locking errors.
+*   **`db.py`**: Handles SQLAlchemy connections and raw SQL execution.
 *   **`queries/`**: Contains raw `.sql` files for optimized database pulls.
 
-### `/var` (The Data Warehouse & Identity Broker)
-*   **`auth.db`**: The centralized operational state machine. Contains `users`, `roles`, `audit_logs`, `etl_jobs`, and `execution_lock` tables.
-*   **`/log/engine_tail.log`**: Physical stream target for detached background subprocess stdout execution logs.
+### `/var` (The Data Warehouse)
 *   **`/raw/batches/`**: Stores daily DB extractions organized by date (e.g., `20260315/`).
 *   **`/raw/monthly_uploads/`**: Stores files uploaded via the "Data Upload" tab.
 *   **`/output/`**: The target for all final Parquet files. This is where the dashboard reads from.
@@ -76,9 +62,9 @@ Team_Performance_Dashboard(Official)/
 
 | File | Purpose | Main Consumer |
 | :--- | :--- | :--- |
-| `cli.py` | Command-line interface core for detached executions. | Detached Subprocesses / DevOps |
-| `app.py` | Router and session check gate for the Streamlit dashboard. | End Users |
-| `models.py` | Relational locking status tracking assertions. | Pipeline Tasks / UI Monitors |
-| `permissions.py` | Role clearance tree checking logic. | UI Component Screens |
+| `cli.py` | Command-line interface for the Engine. | Jenkins / DevOps |
+| `app.py` | Router for the Streamlit dashboard. | End Users |
 | `orchestrator.py` | Manages the ETL state and sequence. | `cli.py` / `data_upload.py` |
+| `config.yaml` | Controls all environment settings. | Entire Project |
 | `wpi_compute.py` | Centralized WPI logic. | Engine Processors |
+| `file_utils.py` | Locates Parquet files in the Gold layer. | Dashboard Sidebars |

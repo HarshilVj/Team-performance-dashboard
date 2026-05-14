@@ -9,7 +9,7 @@ import pytz
 from team_performance.orchestration.production_pipeline import ProductionMonthRunner
 from team_performance.settings import load_settings
 from team_performance.utils.logging import configure_logging
-from team_performance.auth.models import create_user, init_auth_db, get_all_users, update_user_role, delete_user
+from team_performance.auth.models import create_user, init_auth_db, get_all_users, update_user_role
 from team_performance.auth.hashing import hash_password
 from team_performance.auth.audit import log_audit_event
 import getpass
@@ -315,51 +315,6 @@ def cmd_set_role(args: argparse.Namespace) -> int:
         print(f"Error: Failed to update role. Verify that '{args.role}' is a valid system role level.")
         return 1
 
-
-def cmd_delete_user(args: argparse.Namespace) -> int:
-    """CLI utility to permanently remove an existing user from the system database."""
-    print(f"=== Destructive Purge: Deleting user '{args.username}' ===")
-    init_auth_db()
-    
-    users = get_all_users()
-    target_user = next((u for u in users if u["username"] == args.username), None)
-    
-    if not target_user:
-        print(f"Error: User '{args.username}' does not exist in the database.")
-        return 1
-        
-    # Compliance Guardrail: Enforce "Last Man Standing" safety
-    high_level_count = sum(
-        1 for u in users 
-        if u["role_name"] in {"Admin", "Developer"} and u["is_active"]
-    )
-    is_deleting_high_level = target_user["role_name"] in {"Admin", "Developer"}
-    
-    if is_deleting_high_level and high_level_count <= 1:
-        print("Error: Compliance Guardrail Activated.")
-        print("Cannot destroy the final Administrator/Developer account. System must maintain at least one top-level operator.")
-        return 1
-        
-    success = delete_user(args.username)
-    if success:
-        try:
-            import getpass
-            os_user = getpass.getuser()
-        except Exception:
-            os_user = "unknown_terminal_user"
-            
-        log_audit_event(
-            "SYSTEM_CLI", 
-            "USER_DELETED", 
-            f"OS User '{os_user}' permanently deleted user account '{args.username}' (Role: {target_user['role_name']}) via terminal override"
-        )
-        print(f"Success: User account '{args.username}' has been permanently purged.")
-        print(f"Audit Log committed successfully under context entity: SYSTEM_CLI ({os_user})")
-        return 0
-    else:
-        print(f"Error: Failed to delete user '{args.username}'.")
-        return 1
-
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="team-performance")
     parser.add_argument("--config", default=None, help="Path to unified config/config.yaml.")
@@ -426,10 +381,6 @@ def build_parser() -> argparse.ArgumentParser:
     set_role_parser.add_argument("--username", required=True, help="Target username to update")
     set_role_parser.add_argument("--role", required=True, choices=["Viewer", "Analyst", "Admin", "Developer"], help="New role level to assign")
     set_role_parser.set_defaults(func=cmd_set_role)
-
-    delete_user_parser = sub.add_parser("delete-user", help="Permanently destroy an existing user account")
-    delete_user_parser.add_argument("--username", required=True, help="Target username to destroy")
-    delete_user_parser.set_defaults(func=cmd_delete_user)
 
     return parser
 
